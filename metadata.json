@@ -1,0 +1,6 @@
+{
+  "name": "LookUp Weather",
+  "description": "Current-day weather, hourly forecast, commute outlook, and outfit guidance for daily planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
