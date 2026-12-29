@@ -54,12 +54,16 @@
     color: var(--color-on-surface);
     font-family: var(--font-body);
     overflow-x: clip;
+    overscroll-behavior-x: none;
+    max-width: 100%;
   }
 
   body {
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: clip;
+    overscroll-behavior-x: none;
+    max-width: 100%;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
     padding-left: env(safe-area-inset-left);

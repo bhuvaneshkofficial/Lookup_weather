@@ -238,21 +238,21 @@ export default function App() {
     <div className="min-h-dvh text-on-surface relative overflow-x-clip">
       <div className="max-w-7xl mx-auto p-3.5 sm:p-6 lg:p-7 min-h-dvh flex flex-col gap-5 sm:gap-6 relative z-10">
         {/* Top Bar: Luminous workspace header (two clean rows on phones, single row on sm+) */}
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-          <div className="flex items-center justify-between gap-3 shrink-0">
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-              <div className="w-10 h-10 rounded-xl sapphire-btn-active text-white flex items-center justify-center shrink-0">
-                <CloudSun className="w-5 h-5" aria-hidden="true" />
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 min-w-0">
+          <div className="flex items-center justify-between gap-2 shrink-0 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sapphire-btn-active text-white flex items-center justify-center shrink-0">
+                <CloudSun className="w-4.5 h-4.5 sm:w-5 sm:h-5" aria-hidden="true" />
               </div>
-              <h1 className="font-headline text-lg sm:text-xl font-bold tracking-tight text-primary whitespace-nowrap">
+              <h1 className="font-headline text-base sm:text-xl font-bold tracking-tight text-primary whitespace-nowrap">
                 LookUp Weather
               </h1>
             </div>
 
-            <div className="flex sm:hidden items-center gap-2 shrink-0">
+            <div className="flex sm:hidden items-center gap-1.5 shrink-0">
               <PWAInstallButton />
               <div
-                className="inline-flex items-center min-h-[40px] bg-gradient-to-b from-white to-[#F4F8FF] border border-[#C0D2EC] rounded-full p-1 shrink-0 shadow-[0_8px_20px_-10px_rgba(18,58,130,0.2)]"
+                className="inline-flex items-center min-h-[38px] bg-gradient-to-b from-white to-[#F4F8FF] border border-[#C0D2EC] rounded-full p-0.5 shrink-0 shadow-[0_8px_20px_-10px_rgba(18,58,130,0.2)]"
                 role="group"
                 aria-label="Temperature unit"
               >
@@ -260,7 +260,7 @@ export default function App() {
                   type="button"
                   onClick={() => setUnit('C')}
                   aria-pressed={unit === 'C'}
-                  className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[30px] px-2.5 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                     unit === 'C'
                       ? 'sapphire-btn-active text-white'
                       : 'text-on-surface-variant hover:text-primary'
@@ -272,7 +272,7 @@ export default function App() {
                   type="button"
                   onClick={() => setUnit('F')}
                   aria-pressed={unit === 'F'}
-                  className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[30px] px-2.5 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
                     unit === 'F'
                       ? 'sapphire-btn-active text-white'
                       : 'text-on-surface-variant hover:text-primary'
@@ -419,7 +419,7 @@ export default function App() {
                     {commute.heroSummary}
                   </p>
                   <div
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold sm:whitespace-nowrap ${
                       commute.tone === 'success'
                         ? 'bg-white/95 text-[#08472A]'
                         : commute.tone === 'danger'
@@ -467,8 +467,8 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Quick Indian cities horizontal swipe bar */}
-              <div className="relative z-10 flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1">
+              {/* Quick Indian cities (cleanly wrapped — zero horizontal scroll) */}
+              <div className="relative z-10 flex flex-wrap items-center gap-1.5">
                 {QUICK_INDIAN_CITIES.map((city) => {
                   const isActive = isSameCity(weather.location.name, city);
                   return (
@@ -476,7 +476,7 @@ export default function App() {
                       key={city}
                       type="button"
                       onClick={() => fetchWeather(city)}
-                      className={`min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                         isActive
                           ? 'bg-white text-[#0B2351] shadow-sm'
                           : 'bg-[#06183A]/55 text-[#EAF2FF] border border-white/15 hover:bg-white/16'

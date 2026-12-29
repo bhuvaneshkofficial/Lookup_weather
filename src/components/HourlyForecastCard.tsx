@@ -51,11 +51,11 @@ export function HourlyForecastCard({
   const activeSlot = hourly[activeIdx];
 
   const chart = useMemo(() => {
-    const width = 680;
-    const height = 122;
-    const padX = 56;
+    const width = 460;
+    const height = 112;
+    const padX = 32;
     const padTop = 30;
-    const padBottom = 20;
+    const padBottom = 16;
 
     const temps = hourly.map((h) => (unit === 'C' ? h.tempC : h.tempF));
     const minVal = Math.min(...temps);
@@ -101,10 +101,10 @@ export function HourlyForecastCard({
         </div>
       </header>
 
-      <div className="w-full overflow-x-auto">
+      <div className="w-full">
         <svg
           viewBox={`0 0 ${chart.width} ${chart.height}`}
-          className="w-full min-w-[420px] h-28"
+          className="w-full h-auto max-h-32 block"
           role="img"
           aria-label="Today's hourly temperature curve"
         >
@@ -121,9 +121,9 @@ export function HourlyForecastCard({
             </linearGradient>
           </defs>
 
-          <line x1="20" y1="30" x2="660" y2="30" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
-          <line x1="20" y1="65" x2="660" y2="65" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
-          <line x1="20" y1="100" x2="660" y2="100" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
+          <line x1="12" y1="30" x2="448" y2="30" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
+          <line x1="12" y1="62" x2="448" y2="62" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
+          <line x1="12" y1="94" x2="448" y2="94" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
 
           {chart.areaPath && <path d={chart.areaPath} fill="url(#lookupTempFill)" />}
           {chart.linePath && (
@@ -155,10 +155,10 @@ export function HourlyForecastCard({
                 )}
                 <text
                   x={pt.x}
-                  y={Math.max(pt.y - 12, 13)}
+                  y={Math.max(pt.y - 12, 14)}
                   textAnchor="middle"
                   fill={isSelected ? '#0B2351' : '#2C4366'}
-                  fontSize="12"
+                  fontSize="14"
                   fontFamily="Source Code Pro, monospace"
                   fontWeight={isSelected ? '700' : '600'}
                 >
@@ -170,7 +170,7 @@ export function HourlyForecastCard({
                   r={isSelected ? 5.5 : 4}
                   fill={isSelected ? '#0B2351' : '#1D4ED8'}
                   stroke="#FFFFFF"
-                  strokeWidth="2.2"
+                  strokeWidth="2"
                 />
               </g>
             );
@@ -188,14 +188,14 @@ export function HourlyForecastCard({
               type="button"
               onClick={() => setSelectedIndex(idx)}
               aria-pressed={isSelected}
-              className={`min-h-[44px] rounded-2xl p-2.5 sm:p-3 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer ${
+              className={`min-w-0 min-h-[44px] rounded-2xl px-1.5 py-2.5 sm:p-3 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer ${
                 isSelected
                   ? 'sapphire-btn-active text-white -translate-y-0.5'
                   : 'glass-well text-on-surface hover:bg-[#DFEAF9] hover:border-[#ACC4E8]'
               }`}
             >
               <span
-                className={`font-mono text-[11px] sm:text-xs font-medium tabular-nums whitespace-nowrap ${
+                className={`font-mono text-[10px] sm:text-xs font-medium tabular-nums whitespace-nowrap ${
                   isSelected ? 'text-[#DCE9FF]' : 'text-[#2C4366]'
                 }`}
               >
