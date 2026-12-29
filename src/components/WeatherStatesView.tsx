@@ -8,13 +8,13 @@ interface LoadingSkeletonProps {
 export function WeatherLoadingSkeleton({ queryLabel }: LoadingSkeletonProps) {
   return (
     <div
-      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-pulse"
+      className="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-5 lg:gap-6 items-stretch animate-pulse"
       role="status"
       aria-live="polite"
       aria-label={queryLabel ? `Loading weather for ${queryLabel}` : 'Loading weather'}
     >
-      <div className="lg:col-span-8 flex flex-col gap-6">
-        <div className="rounded-3xl sapphire-panel min-h-[222px] p-6 sm:p-7 flex flex-col justify-between">
+      <div className="lg:col-span-8 flex flex-col gap-5 lg:gap-6">
+        <div className="hidden lg:flex rounded-3xl sapphire-panel min-h-[222px] p-6 sm:p-7 flex-col justify-between">
           <div className="flex justify-between items-start gap-4">
             <div className="space-y-3">
               <div className="h-3.5 w-44 rounded bg-white/25" />
@@ -35,34 +35,34 @@ export function WeatherLoadingSkeleton({ queryLabel }: LoadingSkeletonProps) {
         <div className="glass-card rounded-3xl p-6 space-y-5">
           <div className="flex justify-between items-center">
             <div className="space-y-2">
-              <div className="h-5 w-48 rounded bg-[#DCE8FC]" />
-              <div className="h-3.5 w-64 rounded bg-[#EAF2FF]" />
+              <div className="h-5 w-48 rounded bg-[#CFDFF5]" />
+              <div className="h-3.5 w-64 rounded bg-[#E3ECFA]" />
             </div>
-            <div className="h-4 w-40 rounded bg-[#EAF2FF]" />
+            <div className="h-4 w-40 rounded bg-[#E3ECFA]" />
           </div>
-          <div className="h-28 w-full rounded-2xl bg-[#EEF5FF]" />
+          <div className="h-28 w-full rounded-2xl bg-[#EBF2FC]" />
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-28 rounded-2xl bg-[#EEF5FF]" />
+              <div key={i} className="h-28 rounded-2xl bg-[#EBF2FC]" />
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="glass-card rounded-3xl p-6 h-80 space-y-4">
-            <div className="h-5 w-40 rounded bg-[#DCE8FC]" />
+            <div className="h-5 w-40 rounded bg-[#CFDFF5]" />
             <div className="grid grid-cols-2 gap-2.5">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-16 rounded-2xl bg-[#EEF5FF]" />
+                <div key={i} className="h-16 rounded-2xl bg-[#EBF2FC]" />
               ))}
             </div>
-            <div className="h-16 w-full rounded-2xl bg-[#F2F7FF]" />
+            <div className="h-16 w-full rounded-2xl bg-[#EBF2FC]" />
           </div>
           <div className="glass-card rounded-3xl p-6 h-80 space-y-4">
-            <div className="h-5 w-32 rounded bg-[#DCE8FC]" />
-            <div className="h-16 w-full rounded-2xl bg-[#EEF5FF]" />
-            <div className="h-12 w-full rounded-xl bg-[#F2F7FF]" />
-            <div className="h-14 w-full rounded-2xl bg-[#EEF5FF]" />
+            <div className="h-5 w-32 rounded bg-[#CFDFF5]" />
+            <div className="h-16 w-full rounded-2xl bg-[#EBF2FC]" />
+            <div className="h-12 w-full rounded-xl bg-[#EBF2FC]" />
+            <div className="h-14 w-full rounded-2xl bg-[#EBF2FC]" />
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function WeatherEmptyState({
 }: EmptyStateProps) {
   return (
     <section className="glass-card rounded-3xl p-10 sm:p-14 flex flex-col items-center text-center max-w-2xl mx-auto my-8">
-      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#DCEAFF] to-[#EFF6FF] border border-[#C6DCFC] text-[#15429E] flex items-center justify-center mb-5 shadow-sm">
+      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#DCEAFF] to-[#EEF5FF] border border-[#BFD4F4] text-[#0E3173] flex items-center justify-center mb-5 shadow-xs">
         <Compass className="w-7 h-7" aria-hidden="true" />
       </div>
       <h2 className="font-headline text-2xl font-semibold text-primary text-balance">
@@ -121,7 +121,7 @@ export function WeatherEmptyState({
             key={city}
             type="button"
             onClick={() => onSelectCity(city)}
-            className="px-4 py-2 rounded-full bg-white/90 border border-[#CBE0FC] text-sm font-medium text-primary hover:bg-[#E7F1FF] transition-colors cursor-pointer shadow-xs"
+            className="px-4 py-2 rounded-full bg-[#EBF2FC] border border-[#C0D2EC] text-sm font-medium text-primary hover:bg-[#DFEAF9] transition-colors cursor-pointer"
           >
             {city}
           </button>
@@ -192,13 +192,13 @@ export function WeatherErrorState({
         <button
           type="button"
           onClick={() => onSelectFallbackCity('Chennai')}
-          className="px-5 py-2.5 rounded-full bg-white/90 border border-[#CBE0FC] text-sm font-medium text-primary hover:bg-[#E7F1FF] transition-colors cursor-pointer"
+          className="px-5 py-2.5 rounded-full bg-[#EBF2FC] border border-[#C0D2EC] text-sm font-medium text-primary hover:bg-[#DFEAF9] transition-colors cursor-pointer"
         >
           Load Chennai
         </button>
       </div>
 
-      <div className="mt-8 pt-6 border-t border-[#DCE8FC] w-full">
+      <div className="mt-8 pt-6 border-t border-[#C7D7EE] w-full">
         <p className="text-xs font-medium text-on-surface-variant mb-3">Quick locations in India</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {quickCities.map((city) => (

@@ -110,20 +110,20 @@ export function HourlyForecastCard({
         >
           <defs>
             <linearGradient id="lookupTempFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.24" />
-              <stop offset="65%" stopColor="#60A5FA" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
+              <stop offset="68%" stopColor="#60A5FA" stopOpacity="0.07" />
               <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.0" />
             </linearGradient>
             <linearGradient id="lookupLineGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#0E2F73" />
-              <stop offset="50%" stopColor="#2563EB" />
-              <stop offset="100%" stopColor="#3B82F6" />
+              <stop offset="0%" stopColor="#0B2351" />
+              <stop offset="52%" stopColor="#1D4ED8" />
+              <stop offset="100%" stopColor="#2563EB" />
             </linearGradient>
           </defs>
 
-          <line x1="20" y1="30" x2="660" y2="30" stroke="#DCE8FC" strokeDasharray="4 5" strokeWidth="1" />
-          <line x1="20" y1="65" x2="660" y2="65" stroke="#DCE8FC" strokeDasharray="4 5" strokeWidth="1" />
-          <line x1="20" y1="100" x2="660" y2="100" stroke="#DCE8FC" strokeDasharray="4 5" strokeWidth="1" />
+          <line x1="20" y1="30" x2="660" y2="30" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
+          <line x1="20" y1="65" x2="660" y2="65" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
+          <line x1="20" y1="100" x2="660" y2="100" stroke="#CBD8EC" strokeDasharray="4 5" strokeWidth="1" />
 
           {chart.areaPath && <path d={chart.areaPath} fill="url(#lookupTempFill)" />}
           {chart.linePath && (
@@ -131,7 +131,7 @@ export function HourlyForecastCard({
               d={chart.linePath}
               fill="none"
               stroke="url(#lookupLineGrad)"
-              strokeWidth="3"
+              strokeWidth="2.8"
               strokeLinecap="round"
             />
           )}
@@ -149,7 +149,7 @@ export function HourlyForecastCard({
                     cx={pt.x}
                     cy={pt.y}
                     r={10}
-                    fill="#3B82F6"
+                    fill="#2563EB"
                     fillOpacity="0.18"
                   />
                 )}
@@ -157,10 +157,10 @@ export function HourlyForecastCard({
                   x={pt.x}
                   y={Math.max(pt.y - 12, 13)}
                   textAnchor="middle"
-                  fill={isSelected ? '#0B2559' : '#4A5F82'}
+                  fill={isSelected ? '#0B2351' : '#2C4366'}
                   fontSize="12"
                   fontFamily="Source Code Pro, monospace"
-                  fontWeight={isSelected ? '600' : '500'}
+                  fontWeight={isSelected ? '700' : '600'}
                 >
                   {pt.val}°
                 </text>
@@ -168,7 +168,7 @@ export function HourlyForecastCard({
                   cx={pt.x}
                   cy={pt.y}
                   r={isSelected ? 5.5 : 4}
-                  fill={isSelected ? '#123A82' : '#2563EB'}
+                  fill={isSelected ? '#0B2351' : '#1D4ED8'}
                   stroke="#FFFFFF"
                   strokeWidth="2.2"
                 />
@@ -191,12 +191,12 @@ export function HourlyForecastCard({
               className={`min-h-[44px] rounded-2xl p-2.5 sm:p-3 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer ${
                 isSelected
                   ? 'sapphire-btn-active text-white -translate-y-0.5'
-                  : 'glass-well text-on-surface hover:bg-[#E7F1FF] hover:border-[#BFD7FA]'
+                  : 'glass-well text-on-surface hover:bg-[#DFEAF9] hover:border-[#ACC4E8]'
               }`}
             >
               <span
-                className={`font-mono text-[11px] sm:text-xs tabular-nums whitespace-nowrap ${
-                  isSelected ? 'text-[#DCE9FF]' : 'text-on-surface-variant'
+                className={`font-mono text-[11px] sm:text-xs font-medium tabular-nums whitespace-nowrap ${
+                  isSelected ? 'text-[#DCE9FF]' : 'text-[#2C4366]'
                 }`}
               >
                 {isNow ? `Now · ${slot.timeLabel}` : slot.timeLabel}
@@ -208,18 +208,18 @@ export function HourlyForecastCard({
                   isSelected
                     ? 'text-white'
                     : slot.category === 'rain' || slot.category === 'storm'
-                      ? 'text-[#2563EB]'
+                      ? 'text-[#1D4ED8]'
                       : slot.category === 'clear'
-                        ? 'text-[#1D4ED8]'
-                        : 'text-[#4B6B9E]'
+                        ? 'text-[#B45309]'
+                        : 'text-[#2F476C]'
                 }`}
               />
-              <span className="font-headline text-base font-semibold tabular-nums">
+              <span className="font-headline text-base font-bold tabular-nums">
                 {formatTemp(slot.tempC, slot.tempF, unit)}
               </span>
               <span
                 className={`text-xs font-medium tabular-nums ${
-                  isSelected ? 'text-[#DCE9FF]' : 'text-on-surface-variant'
+                  isSelected ? 'text-[#DCE9FF]' : 'text-[#344B6E]'
                 }`}
               >
                 {slot.chanceOfRain}% rain
@@ -230,12 +230,12 @@ export function HourlyForecastCard({
       </div>
 
       {activeSlot && (
-        <div className="pt-3.5 border-t border-[#DCE8FC] flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="pt-3.5 border-t border-[#C7D7EE] flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex items-center gap-2 text-on-surface">
             <span className="font-semibold text-primary tabular-nums">{activeSlot.timeLabel}</span>
-            <span aria-hidden="true" className="text-[#9CB7E6]">·</span>
-            <span>{activeSlot.conditionText}</span>
-            <span aria-hidden="true" className="text-[#9CB7E6]">·</span>
+            <span aria-hidden="true" className="text-[#8DA0BA]">·</span>
+            <span className="font-medium text-[#24344B]">{activeSlot.conditionText}</span>
+            <span aria-hidden="true" className="text-[#8DA0BA]">·</span>
             <span className="text-on-surface-variant tabular-nums">
               Feels like {formatTemp(activeSlot.feelsLikeC, activeSlot.feelsLikeF, unit)}
             </span>

@@ -28,7 +28,7 @@ export function PWAInstallButton() {
         type="button"
         onClick={handleClick}
         aria-label={isInstallable ? 'Install LookUp Weather app' : 'Add LookUp Weather to home screen'}
-        className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-semibold text-primary bg-white/90 hover:bg-white border border-[#CBE0FC] backdrop-blur-xl shadow-[0_8px_22px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+        className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-xs font-semibold text-primary bg-gradient-to-b from-white to-[#F4F8FF] hover:from-[#F2F7FF] hover:to-[#E6EFFC] border border-[#C0D2EC] shadow-[0_8px_20px_-10px_rgba(18,58,130,0.2)] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
       >
         <Download className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" aria-hidden="true" />
         <span>Install app</span>

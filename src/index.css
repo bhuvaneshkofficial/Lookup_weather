@@ -2,43 +2,43 @@
 
 @theme {
   /* Semantic Palette */
-  --color-accent: #2563EB;
-  --color-success: #0F6A43;
+  --color-accent: #1D4ED8;
+  --color-success: #0B6B40;
   --color-on-success: #FFFFFF;
-  --color-success-container: #E3F7ED;
-  --color-on-success-container: #0B4A2E;
-  --color-warning: #9A5B13;
+  --color-success-container: #DCF4E8;
+  --color-on-success-container: #08472A;
+  --color-warning: #8F4F0A;
   --color-on-warning: #FFFFFF;
-  --color-warning-container: #FEF2DE;
-  --color-on-warning-container: #663A06;
-  --color-error: #B42318;
+  --color-warning-container: #FCEFD5;
+  --color-on-warning-container: #5C3404;
+  --color-error: #A61B12;
   --color-on-error: #FFFFFF;
-  --color-error-container: #FEE4E2;
-  --color-on-error-container: #7A271A;
+  --color-error-container: #FDE2E0;
+  --color-on-error-container: #741E14;
 
-  /* Premium Luminous Blue & Porcelain Tokens */
-  --color-primary: #0B2559;
+  /* Crisp Sapphire-Navy + Luminous Blue-Tint SaaS Tokens */
+  --color-primary: #0B2351;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #123A82;
-  --color-on-primary-container: #E6F0FF;
-  --color-secondary: #435B80;
+  --color-on-primary-container: #E8F1FF;
+  --color-secondary: #2F476C;
   --color-on-secondary: #FFFFFF;
-  --color-secondary-container: #E3EEFF;
-  --color-on-secondary-container: #0E2A61;
+  --color-secondary-container: #E2ECFC;
+  --color-on-secondary-container: #0C2658;
   --color-tertiary: #1D4ED8;
   --color-on-tertiary: #FFFFFF;
   --color-tertiary-container: #DBEAFE;
-  --color-on-tertiary-container: #102B6B;
+  --color-on-tertiary-container: #0B2351;
 
-  --color-surface: #F7FAFF;
-  --color-on-surface: #0D1E3A;
+  --color-surface: #F2F7FF;
+  --color-on-surface: #0F1D35;
   --color-surface-lowest: #FFFFFF;
-  --color-surface-low: #F1F6FF;
-  --color-surface-container: #E5EEFF;
-  --color-surface-high: #D8E6FF;
-  --color-on-surface-variant: #4A5F82;
-  --color-outline: #7C92B5;
-  --color-outline-variant: #D6E4FB;
+  --color-surface-low: #EBF2FC;
+  --color-surface-container: #E0EAFA;
+  --color-surface-high: #D1E1F8;
+  --color-on-surface-variant: #344B6E;
+  --color-outline: #6882AA;
+  --color-outline-variant: #BDD0EC;
 
   /* Typography */
   --font-display: "Red Hat Display", system-ui, sans-serif;
@@ -50,7 +50,7 @@
 
 @layer base {
   html {
-    background-color: #F6FAFF;
+    background-color: #F2F7FF;
     color: var(--color-on-surface);
     font-family: var(--font-body);
     overflow-x: clip;
@@ -65,10 +65,10 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     background:
-      radial-gradient(ellipse 80% 55% at 10% -5%, rgba(186, 214, 255, 0.58) 0%, rgba(247, 250, 255, 0) 62%),
-      radial-gradient(ellipse 65% 50% at 95% 8%, rgba(147, 197, 253, 0.42) 0%, rgba(255, 255, 255, 0) 58%),
-      radial-gradient(ellipse 75% 55% at 50% 108%, rgba(209, 228, 255, 0.52) 0%, rgba(255, 255, 255, 0) 60%),
-      linear-gradient(155deg, #FFFFFF 0%, #F5F9FF 48%, #EAF2FF 100%);
+      radial-gradient(ellipse 78% 50% at 8% -5%, rgba(169, 205, 255, 0.52) 0%, rgba(242, 247, 255, 0) 60%),
+      radial-gradient(ellipse 65% 48% at 94% 8%, rgba(147, 197, 253, 0.36) 0%, rgba(242, 247, 255, 0) 56%),
+      radial-gradient(ellipse 70% 50% at 52% 106%, rgba(196, 220, 255, 0.42) 0%, rgba(242, 247, 255, 0) 60%),
+      linear-gradient(158deg, #FFFFFF 0%, #F2F7FF 48%, #E4EEFF 100%);
     background-attachment: fixed;
   }
 
@@ -80,62 +80,58 @@
   }
 
   .sapphire-panel button:focus-visible {
-    outline-color: rgba(255, 255, 255, 0.75);
+    outline-color: rgba(255, 255, 255, 0.85);
   }
 }
 
 @layer components {
   .glass-card {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 251, 255, 0.86) 100%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(204, 222, 250, 0.85);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%);
+    border: 1px solid #C0D2EC;
     box-shadow:
-      0 14px 36px -14px rgba(18, 58, 130, 0.14),
-      0 2px 6px -1px rgba(15, 42, 95, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      0 12px 30px -14px rgba(11, 35, 81, 0.16),
+      0 2px 5px -1px rgba(11, 35, 81, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
   }
 
   .glass-well {
-    background: linear-gradient(135deg, rgba(242, 247, 255, 0.95) 0%, rgba(231, 241, 255, 0.72) 100%);
-    border: 1px solid rgba(210, 227, 252, 0.7);
+    background: linear-gradient(145deg, #EEF4FC 0%, #E6EEF9 100%);
+    border: 1px solid #C7D7EE;
   }
 
   .sapphire-panel {
     background:
-      radial-gradient(ellipse 90% 45% at 85% 4%, rgba(96, 165, 250, 0.34) 0%, rgba(18, 58, 130, 0) 62%),
-      radial-gradient(ellipse 75% 45% at 10% 96%, rgba(59, 130, 246, 0.24) 0%, rgba(11, 37, 89, 0) 65%),
-      linear-gradient(160deg, #0A2253 0%, #10357A 48%, #1A52B5 100%);
+      radial-gradient(ellipse 88% 44% at 86% 4%, rgba(59, 130, 246, 0.32) 0%, rgba(11, 35, 81, 0) 60%),
+      radial-gradient(ellipse 70% 42% at 10% 96%, rgba(37, 99, 235, 0.22) 0%, rgba(9, 28, 66, 0) 62%),
+      linear-gradient(164deg, #0A2253 0%, #0E3173 52%, #1749A6 100%);
     box-shadow:
-      0 24px 52px -18px rgba(11, 37, 89, 0.42),
-      0 4px 14px -4px rgba(11, 37, 89, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      0 22px 48px -18px rgba(8, 28, 66, 0.48),
+      0 4px 12px -4px rgba(8, 28, 66, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   .sapphire-tile {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: linear-gradient(145deg, rgba(5, 18, 46, 0.42) 0%, rgba(8, 27, 66, 0.32) 100%);
+    border: 1px solid rgba(186, 214, 255, 0.16);
   }
 
   .sapphire-tile-subtle {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: linear-gradient(145deg, rgba(5, 18, 46, 0.34) 0%, rgba(8, 27, 66, 0.24) 100%);
+    border: 1px solid rgba(186, 214, 255, 0.13);
   }
 
   .sapphire-btn-active {
-    background: linear-gradient(135deg, #0D2F73 0%, #2563EB 100%);
+    background: linear-gradient(135deg, #0B2559 0%, #1D4ED8 100%);
     box-shadow:
-      0 6px 16px -4px rgba(37, 99, 235, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      0 6px 16px -4px rgba(29, 78, 216, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
   }
 
   .hero-shadow {
     box-shadow:
-      0 22px 48px -16px rgba(11, 37, 89, 0.34),
-      0 4px 12px -2px rgba(11, 37, 89, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      0 20px 44px -16px rgba(8, 28, 66, 0.42),
+      0 4px 12px -2px rgba(8, 28, 66, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 }
 

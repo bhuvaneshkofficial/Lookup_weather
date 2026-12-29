@@ -152,9 +152,9 @@ export function LocationSearch({
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex items-center min-h-[44px] bg-white/92 backdrop-blur-xl border border-[#CBE0FC] rounded-full px-4 py-1.5 shadow-[0_8px_24px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15 transition-all duration-150"
+        className="flex items-center min-h-[44px] bg-gradient-to-b from-white to-[#F5F9FF] border border-[#C0D2EC] rounded-full px-4 py-1.5 shadow-[0_8px_22px_-10px_rgba(18,58,130,0.18)] focus-within:border-[#1D4ED8] focus-within:ring-4 focus-within:ring-[#1D4ED8]/14 transition-all duration-150"
       >
-        <Search className="w-4 h-4 text-[#2C5FB8] shrink-0 mr-2.5" aria-hidden="true" />
+        <Search className="w-4 h-4 text-[#0E3173] shrink-0 mr-2.5" aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -171,7 +171,7 @@ export function LocationSearch({
           aria-expanded={isOpen}
           aria-autocomplete="list"
           aria-controls="city-suggestions"
-          className="w-full min-w-0 bg-transparent border-0 py-1 text-sm text-on-surface placeholder:text-on-surface-variant/85 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="w-full min-w-0 bg-transparent border-0 py-1 text-sm text-on-surface placeholder:text-[#51627A] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {inputValue && (
           <button
@@ -193,7 +193,7 @@ export function LocationSearch({
           disabled={isLocating}
           aria-label="Use current location"
           title="Use current location"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#1A4DB0] bg-[#EDF4FF] hover:bg-[#DCEAFF] transition-colors duration-150 disabled:opacity-50 shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#0E3173] bg-[#E3EEFF] hover:bg-[#D2E4FF] transition-colors duration-150 disabled:opacity-50 shrink-0 cursor-pointer"
         >
           {isLocating ? (
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -208,7 +208,7 @@ export function LocationSearch({
           id="city-suggestions"
           role="listbox"
           aria-label="Suggested locations"
-          className="absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-2xl border border-[#CBE0FC] rounded-2xl p-2 shadow-[0_20px_48px_-14px_rgba(11,37,89,0.22),0_4px_12px_rgba(11,37,89,0.06)] z-30"
+          className="absolute left-0 right-0 mt-2 bg-gradient-to-b from-white to-[#F7FAFF] border border-[#C0D2EC] rounded-2xl p-2 shadow-[0_20px_44px_-14px_rgba(11,35,81,0.24),0_4px_12px_rgba(11,35,81,0.06)] z-30"
         >
           <div className="px-3 py-1.5 text-xs font-medium text-on-surface-variant">
             {showQuickList
