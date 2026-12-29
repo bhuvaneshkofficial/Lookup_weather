@@ -14,21 +14,21 @@ export function WeatherLoadingSkeleton({ queryLabel }: LoadingSkeletonProps) {
       aria-label={queryLabel ? `Loading weather for ${queryLabel}` : 'Loading weather'}
     >
       <div className="lg:col-span-8 flex flex-col gap-6">
-        <div className="rounded-3xl sapphire-panel min-h-[218px] p-6 flex flex-col justify-between">
+        <div className="rounded-3xl sapphire-panel min-h-[222px] p-6 sm:p-7 flex flex-col justify-between">
           <div className="flex justify-between items-start gap-4">
             <div className="space-y-3">
-              <div className="h-3.5 w-40 rounded bg-white/25" />
-              <div className="h-9 w-36 rounded bg-white/30" />
+              <div className="h-3.5 w-44 rounded bg-white/25" />
+              <div className="h-10 w-40 rounded bg-white/30" />
               <div className="h-4 w-56 rounded bg-white/20" />
             </div>
-            <div className="h-9 w-32 rounded-full bg-white/20" />
+            <div className="h-9 w-36 rounded-full bg-white/20" />
           </div>
           <div className="pt-4 border-t border-white/15 flex justify-between items-end gap-4">
             <div className="space-y-2 w-2/3">
               <div className="h-3 w-24 rounded bg-white/20" />
               <div className="h-6 w-full rounded bg-white/25" />
             </div>
-            <div className="h-7 w-40 rounded-lg bg-white/20" />
+            <div className="h-8 w-44 rounded-xl bg-white/20" />
           </div>
         </div>
 
@@ -38,7 +38,7 @@ export function WeatherLoadingSkeleton({ queryLabel }: LoadingSkeletonProps) {
               <div className="h-5 w-48 rounded bg-[#DCE8FC]" />
               <div className="h-3.5 w-64 rounded bg-[#EAF2FF]" />
             </div>
-            <div className="h-4 w-36 rounded bg-[#EAF2FF]" />
+            <div className="h-4 w-40 rounded bg-[#EAF2FF]" />
           </div>
           <div className="h-28 w-full rounded-2xl bg-[#EEF5FF]" />
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
@@ -49,28 +49,31 @@ export function WeatherLoadingSkeleton({ queryLabel }: LoadingSkeletonProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="glass-card rounded-3xl p-6 h-72 space-y-4">
-            <div className="h-5 w-36 rounded bg-[#DCE8FC]" />
-            <div className="h-16 w-full rounded-2xl bg-[#EEF5FF]" />
-            <div className="h-10 w-full rounded-xl bg-[#F2F7FF]" />
-            <div className="h-14 w-full rounded-2xl bg-[#EEF5FF]" />
+          <div className="glass-card rounded-3xl p-6 h-80 space-y-4">
+            <div className="h-5 w-40 rounded bg-[#DCE8FC]" />
+            <div className="grid grid-cols-2 gap-2.5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-16 rounded-2xl bg-[#EEF5FF]" />
+              ))}
+            </div>
+            <div className="h-16 w-full rounded-2xl bg-[#F2F7FF]" />
           </div>
-          <div className="glass-card rounded-3xl p-6 h-72 space-y-4">
+          <div className="glass-card rounded-3xl p-6 h-80 space-y-4">
             <div className="h-5 w-32 rounded bg-[#DCE8FC]" />
             <div className="h-16 w-full rounded-2xl bg-[#EEF5FF]" />
-            <div className="h-10 w-full rounded-xl bg-[#F2F7FF]" />
+            <div className="h-12 w-full rounded-xl bg-[#F2F7FF]" />
             <div className="h-14 w-full rounded-2xl bg-[#EEF5FF]" />
           </div>
         </div>
       </div>
 
-      <aside className="lg:col-span-4 sapphire-panel rounded-3xl p-6 flex flex-col justify-between gap-6">
+      <aside className="lg:col-span-4 sapphire-panel rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6">
         <div className="space-y-6">
           <div className="h-4 w-32 rounded bg-white/20" />
           <div className="py-6 flex flex-col items-center gap-3 border-b border-white/15">
-            <div className="w-12 h-12 rounded-full bg-white/20" />
+            <div className="w-16 h-16 rounded-2xl bg-white/15" />
             <div className="h-12 w-28 rounded bg-white/25" />
-            <div className="h-5 w-24 rounded bg-white/20" />
+            <div className="h-5 w-28 rounded bg-white/20" />
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -83,7 +86,7 @@ export function WeatherLoadingSkeleton({ queryLabel }: LoadingSkeletonProps) {
             ))}
           </div>
         </div>
-        <div className="h-12 rounded-2xl bg-white/10" />
+        <div className="h-14 rounded-2xl bg-white/10" />
       </aside>
     </div>
   );
@@ -106,10 +109,10 @@ export function WeatherEmptyState({
         <Compass className="w-7 h-7" aria-hidden="true" />
       </div>
       <h2 className="font-headline text-2xl font-semibold text-primary text-balance">
-        Choose a location for today’s forecast
+        Choose a city for today’s commute brief
       </h2>
       <p className="text-sm sm:text-base text-on-surface-variant mt-2 max-w-md">
-        Search for your city above or pick a starting point to view current conditions, today’s hourly trend, commute outlook, and outfit tips.
+        Search for your city above or pick an Indian city below to check current weather, best commute mode, and outfit tips.
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
@@ -196,7 +199,7 @@ export function WeatherErrorState({
       </div>
 
       <div className="mt-8 pt-6 border-t border-[#DCE8FC] w-full">
-        <p className="text-xs font-medium text-on-surface-variant mb-3">Try a quick location</p>
+        <p className="text-xs font-medium text-on-surface-variant mb-3">Quick locations in India</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {quickCities.map((city) => (
             <button

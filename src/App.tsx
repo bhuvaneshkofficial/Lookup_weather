@@ -1,18 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Bike,
+  Bus,
+  Car,
   CheckCircle2,
   CloudSun,
   Droplets,
   Layers,
   MapPin,
+  Moon,
   RefreshCw,
   Shirt,
   Sun,
   TrainFront,
   Umbrella,
   Wind,
-  X,
 } from 'lucide-react';
 import type { ApiErrorPayload, TemperatureUnit, WeatherResponse } from './types/weather.ts';
 import {
@@ -22,7 +25,9 @@ import {
   formatTemp,
   formatWind,
   getGreetingForHour,
+  type CommuteModeAdvice,
 } from './utils/weatherAdvice.ts';
+import { QUICK_INDIAN_CITIES, isSameCity } from './utils/indianCities.ts';
 import { LocationSearch } from './components/LocationSearch.tsx';
 import { HourlyForecastCard } from './components/HourlyForecastCard.tsx';
 import { WeatherIcon, getHeroBackdropPath } from './components/WeatherIcon.tsx';
@@ -31,11 +36,10 @@ import {
   WeatherErrorState,
   WeatherLoadingSkeleton,
 } from './components/WeatherStatesView.tsx';
+import { PWAInstallButton } from './components/PWAInstallButton.tsx';
+import { OfflineBanner } from './components/OfflineBanner.tsx';
 
-const QUICK_CITIES = ['Chennai', 'Seattle', 'London', 'Chicago', 'Tokyo'];
 const DEFAULT_CITY = 'Chennai';
-
-type ViewMode = 'live' | 'preview-loading' | 'preview-empty' | 'preview-error';
 
 export default function App() {
   const [unit, setUnit] = useState<TemperatureUnit>(() => {
@@ -52,9 +56,8 @@ export default function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<ApiErrorPayload | null>(null);
   const [isLocating, setIsLocating] = useState<boolean>(false);
-  const [viewMode, setViewMode] = useState<ViewMode>('live');
-  const [statesMenuOpen, setStatesMenuOpen] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const activeRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     try {
@@ -63,6 +66,12 @@ export default function App() {
       // Ignore storage failures
     }
   }, [unit]);
+
+  useEffect(() => {
+    return () => {
+      activeRequestRef.current?.abort();
+    };
+  }, []);
 
   const fetchWeather = useCallback(async (locationQuery: string, forceRefresh = false) => {
     const trimmed = locationQuery.trim();
@@ -73,9 +82,11 @@ export default function App() {
       return;
     }
 
+    activeRequestRef.current?.abort();
+    const controller = new AbortController();
+    activeRequestRef.current = controller;
+
     setQuery(trimmed);
-    setViewMode('live');
-    setStatesMenuOpen(false);
     setError(null);
 
     if (forceRefresh) {
@@ -97,8 +108,12 @@ export default function App() {
     }
 
     try {
-      const url = `/api/weather?q=${encodeURIComponent(trimmed)}${forceRefresh ? '&refresh=1' : ''}`;
-      const res = await fetch(url);
+      const queryParam =
+        trimmed.toLowerCase() === 'bengaluru' ? 'Bengaluru, India' : trimmed;
+      const url = `/api/weather?q=${encodeURIComponent(queryParam)}${forceRefresh ? '&refresh=1' : ''}`;
+      const res = await fetch(url, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+
       if (!res.ok) {
         let payload: ApiErrorPayload = {
           code: 'UPSTREAM_ERROR',
@@ -118,9 +133,11 @@ export default function App() {
       }
 
       const data = (await res.json()) as WeatherResponse;
+      if (controller.signal.aborted) return;
       setWeather(data);
       setError(null);
     } catch {
+      if (controller.signal.aborted) return;
       setWeather(null);
       setError({
         code: navigator.onLine ? 'UPSTREAM_ERROR' : 'OFFLINE',
@@ -129,8 +146,10 @@ export default function App() {
           : 'Check your internet connection and retry.',
       });
     } finally {
-      setLoading(false);
-      setIsRefreshing(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+        setIsRefreshing(false);
+      }
     }
   }, []);
 
@@ -166,21 +185,47 @@ export default function App() {
     );
   }, [fetchWeather]);
 
-  const commute = useMemo(() => (weather ? buildCommuteAssessment(weather) : null), [weather]);
-  const outfit = useMemo(() => (weather ? buildOutfitAssessment(weather) : null), [weather]);
+  const commute = useMemo(
+    () => (weather ? buildCommuteAssessment(weather, unit) : null),
+    [weather, unit]
+  );
+  const outfit = useMemo(
+    () => (weather ? buildOutfitAssessment(weather, unit) : null),
+    [weather, unit]
+  );
 
   const heroBackdrop = weather
     ? getHeroBackdropPath(weather.current.category, weather.current.isDay)
     : '/src/assets/images/hero_partly_cloudy_1798091705864.jpg';
 
-  const renderOutfitIcon = (icon: 'umbrella' | 'layers' | 'sun' | 'wind' | 'shirt') => {
+  const renderModeIcon = (id: CommuteModeAdvice['id'], className: string) => {
+    switch (id) {
+      case 'train':
+        return <TrainFront className={className} aria-hidden="true" />;
+      case 'bus':
+        return <Bus className={className} aria-hidden="true" />;
+      case 'car':
+        return <Car className={className} aria-hidden="true" />;
+      case 'bike':
+      default:
+        return <Bike className={className} aria-hidden="true" />;
+    }
+  };
+
+  const renderOutfitIcon = (
+    icon: 'umbrella' | 'layers' | 'sun' | 'wind' | 'shirt' | 'haze' | 'moon'
+  ) => {
     switch (icon) {
       case 'umbrella':
         return <Umbrella className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />;
+      case 'haze':
+        return <Wind className="w-4 h-4 text-[#6B4F1D] shrink-0" aria-hidden="true" />;
       case 'wind':
         return <Wind className="w-4 h-4 text-[#3B6CB8] shrink-0" aria-hidden="true" />;
       case 'sun':
-        return <Sun className="w-4 h-4 text-[#1D4ED8] shrink-0" aria-hidden="true" />;
+        return <Sun className="w-4 h-4 text-[#B45309] shrink-0" aria-hidden="true" />;
+      case 'moon':
+        return <Moon className="w-4 h-4 text-[#1E40AF] shrink-0" aria-hidden="true" />;
       case 'shirt':
         return <Shirt className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />;
       case 'layers':
@@ -190,105 +235,108 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen text-on-surface relative overflow-x-hidden">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-7 min-h-screen flex flex-col gap-6 relative z-10">
-        {/* Top Bar: Luminous workspace header */}
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="w-10 h-10 rounded-xl sapphire-btn-active text-white flex items-center justify-center">
-              <CloudSun className="w-5 h-5" aria-hidden="true" />
+    <div className="min-h-dvh text-on-surface relative overflow-x-clip">
+      <div className="max-w-7xl mx-auto p-3.5 sm:p-6 lg:p-7 min-h-dvh flex flex-col gap-5 sm:gap-6 relative z-10">
+        {/* Top Bar: Luminous workspace header (two clean rows on phones, single row on sm+) */}
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+              <div className="w-10 h-10 rounded-xl sapphire-btn-active text-white flex items-center justify-center shrink-0">
+                <CloudSun className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <h1 className="font-headline text-lg sm:text-xl font-bold tracking-tight text-primary whitespace-nowrap">
+                LookUp Weather
+              </h1>
             </div>
-            <h1 className="font-headline text-xl font-bold tracking-tight text-primary whitespace-nowrap">
-              LookUp Weather
-            </h1>
+
+            <div className="flex sm:hidden items-center gap-2 shrink-0">
+              <PWAInstallButton />
+              <div
+                className="inline-flex items-center min-h-[40px] bg-white/88 backdrop-blur-xl border border-[#CBE0FC] rounded-full p-1 shrink-0 shadow-[0_8px_22px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                role="group"
+                aria-label="Temperature unit"
+              >
+                <button
+                  type="button"
+                  onClick={() => setUnit('C')}
+                  aria-pressed={unit === 'C'}
+                  className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    unit === 'C'
+                      ? 'sapphire-btn-active text-white'
+                      : 'text-on-surface-variant hover:text-primary'
+                  }`}
+                >
+                  °C
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUnit('F')}
+                  aria-pressed={unit === 'F'}
+                  className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    unit === 'F'
+                      ? 'sapphire-btn-active text-white'
+                      : 'text-on-surface-variant hover:text-primary'
+                  }`}
+                >
+                  °F
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-1 justify-end min-w-[260px]">
+          <div className="flex items-center gap-3 flex-1 sm:justify-end min-w-0">
             <LocationSearch
               onSelectLocation={(q) => fetchWeather(q)}
               onUseCurrentLocation={handleUseCurrentLocation}
               isLocating={isLocating}
-              quickCities={QUICK_CITIES}
+              quickCities={QUICK_INDIAN_CITIES}
               activeCityName={weather?.location.name}
             />
 
-            <div
-              className="inline-flex items-center bg-white/88 backdrop-blur-xl border border-[#CBE0FC] rounded-full p-1 shrink-0 shadow-[0_8px_22px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)]"
-              role="group"
-              aria-label="Temperature unit"
-            >
-              <button
-                type="button"
-                onClick={() => setUnit('C')}
-                aria-pressed={unit === 'C'}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
-                  unit === 'C'
-                    ? 'sapphire-btn-active text-white'
-                    : 'text-on-surface-variant hover:text-primary'
-                }`}
+            <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+              <PWAInstallButton />
+              <div
+                className="inline-flex items-center min-h-[40px] bg-white/88 backdrop-blur-xl border border-[#CBE0FC] rounded-full p-1 shrink-0 shadow-[0_8px_22px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                role="group"
+                aria-label="Temperature unit"
               >
-                °C
-              </button>
-              <button
-                type="button"
-                onClick={() => setUnit('F')}
-                aria-pressed={unit === 'F'}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
-                  unit === 'F'
-                    ? 'sapphire-btn-active text-white'
-                    : 'text-on-surface-variant hover:text-primary'
-                }`}
-              >
-                °F
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setUnit('C')}
+                  aria-pressed={unit === 'C'}
+                  className={`min-h-[32px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    unit === 'C'
+                      ? 'sapphire-btn-active text-white'
+                      : 'text-on-surface-variant hover:text-primary'
+                  }`}
+                >
+                  °C
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUnit('F')}
+                  aria-pressed={unit === 'F'}
+                  className={`min-h-[32px] px-3.5 py-1 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    unit === 'F'
+                      ? 'sapphire-btn-active text-white'
+                      : 'text-on-surface-variant hover:text-primary'
+                  }`}
+                >
+                  °F
+                </button>
+              </div>
             </div>
           </div>
         </header>
 
-        {/* Preview State Notice */}
-        {viewMode !== 'live' && (
-          <div className="glass-card flex items-center justify-between gap-4 rounded-2xl px-4 py-3 text-sm">
-            <span className="text-on-surface">
-              Previewing{' '}
-              <strong className="font-semibold text-primary">
-                {viewMode === 'preview-loading'
-                  ? 'loading state'
-                  : viewMode === 'preview-empty'
-                    ? 'empty state'
-                    : 'error state'}
-              </strong>
-              .
-            </span>
-            <button
-              type="button"
-              onClick={() => setViewMode('live')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-accent hover:underline whitespace-nowrap cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" aria-hidden="true" />
-              Return to live weather
-            </button>
-          </div>
-        )}
-
-        {/* Main View */}
-        {viewMode === 'preview-loading' || (viewMode === 'live' && loading) ? (
+        {/* Main Content */}
+        {loading ? (
           <WeatherLoadingSkeleton queryLabel={query} />
-        ) : viewMode === 'preview-empty' || (viewMode === 'live' && !weather && !error) ? (
+        ) : !weather && !error ? (
           <WeatherEmptyState
-            quickCities={QUICK_CITIES}
+            quickCities={QUICK_INDIAN_CITIES}
             onSelectCity={(city) => fetchWeather(city)}
             onUseCurrentLocation={handleUseCurrentLocation}
-          />
-        ) : viewMode === 'preview-error' ? (
-          <WeatherErrorState
-            error={{
-              code: 'NOT_FOUND',
-              error: 'We could not find a matching location. Try a city name like Chennai, Seattle, or London.',
-            }}
-            attemptedQuery="Atlantis"
-            onRetry={() => fetchWeather(query || DEFAULT_CITY)}
-            onSelectFallbackCity={(city) => fetchWeather(city)}
-            quickCities={QUICK_CITIES}
           />
         ) : error ? (
           <WeatherErrorState
@@ -296,14 +344,14 @@ export default function App() {
             attemptedQuery={query}
             onRetry={() => fetchWeather(query || DEFAULT_CITY)}
             onSelectFallbackCity={(city) => fetchWeather(city)}
-            quickCities={QUICK_CITIES}
+            quickCities={QUICK_INDIAN_CITIES}
           />
         ) : weather && commute && outfit ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-1">
             {/* LEFT MAIN WORKSPACE (8 cols) */}
             <main className="lg:col-span-8 flex flex-col gap-6">
               {/* Atmospheric Sapphire Hero Banner */}
-              <section className="relative rounded-3xl overflow-hidden hero-shadow bg-[#0E2F73] text-white min-h-[222px] flex flex-col justify-between p-6 sm:p-7">
+              <section className="relative rounded-3xl overflow-hidden hero-shadow bg-[#0E2F73] text-white min-h-[210px] sm:min-h-[222px] flex flex-col justify-between p-5 sm:p-7">
                 <img
                   src={heroBackdrop}
                   alt=""
@@ -316,12 +364,12 @@ export default function App() {
                   aria-hidden="true"
                 />
 
-                <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
+                <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
                   <div>
                     <p className="text-xs font-semibold text-[#DCEAFF] tracking-wide">
                       {getGreetingForHour(weather.location.hour24)} · Today’s commute brief
                     </p>
-                    <h2 className="font-display text-4xl sm:text-[42px] font-bold text-white tabular-nums tracking-tight leading-tight mt-1">
+                    <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-white tabular-nums tracking-tight leading-tight mt-1">
                       {weather.location.timeFormatted}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2 text-sm text-[#DCEAFF] mt-1">
@@ -378,8 +426,9 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Today's Hourly Forecast Card */}
+              {/* Today's Hourly Forecast Card (key resets active hour when switching city) */}
               <HourlyForecastCard
+                key={`${weather.location.label}-${weather.today.date}`}
                 hourly={weather.today.hourly}
                 currentHour24={weather.location.hour24}
                 unit={unit}
@@ -387,9 +436,9 @@ export default function App() {
                 sunset={weather.today.sunset}
               />
 
-              {/* Bottom Two-Column Row: Commute Outlook + Outfit Guide */}
+              {/* Bottom Two-Column Row: Commute Mode Advisor + Outfit Guide */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                {/* Commute Outlook Card */}
+                {/* Commute Mode Advisor Card (Bus / Train / Bike / Car) */}
                 <article className="glass-card rounded-3xl p-6 flex flex-col justify-between gap-5 h-full">
                   <div className="flex flex-col gap-4">
                     <header className="flex items-center justify-between gap-3">
@@ -419,40 +468,57 @@ export default function App() {
                       </span>
                     </header>
 
-                    <div className="grid grid-cols-3 gap-3 glass-well rounded-2xl p-3.5">
-                      <div>
-                        <span className="text-xs font-medium text-on-surface-variant block">
-                          Visibility
-                        </span>
-                        <span className="font-headline text-base font-semibold text-primary tabular-nums">
-                          {formatDistance(weather.current.visKm, weather.current.visMiles, unit)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-xs font-medium text-on-surface-variant block">
-                          Wind
-                        </span>
-                        <span className="font-headline text-base font-semibold text-primary tabular-nums">
-                          {formatWind(weather.current.windKph, weather.current.windMph, unit)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-xs font-medium text-on-surface-variant block">
-                          Rain peak
-                        </span>
-                        <span className="font-headline text-base font-semibold text-primary tabular-nums">
-                          {commute.peakRainChance}%
-                        </span>
-                      </div>
+                    {/* 4-Mode Comparison Grid: Train, Bus, Car, Bike */}
+                    <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
+                      {commute.modes.map((mode) => (
+                        <div
+                          key={mode.id}
+                          className={`rounded-2xl p-3.5 flex flex-col gap-1.5 transition-colors ${
+                            mode.recommended
+                              ? 'bg-gradient-to-br from-[#E6F1FF] to-[#F3F8FF] border border-[#8CB8FA] shadow-[0_6px_16px_-10px_rgba(37,99,235,0.45)]'
+                              : 'glass-well'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-sm text-primary">
+                              {renderModeIcon(
+                                mode.id,
+                                mode.recommended ? 'w-4 h-4 text-[#1D4ED8]' : 'w-4 h-4 text-[#4A5F82]'
+                              )}
+                              {mode.label}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${
+                                mode.tone === 'success'
+                                  ? 'bg-success-container text-on-success-container'
+                                  : mode.tone === 'danger'
+                                    ? 'bg-error-container text-on-error-container'
+                                    : mode.tone === 'warning'
+                                      ? 'bg-warning-container text-on-warning-container'
+                                      : 'bg-[#E3EEFF] text-[#123A82]'
+                              }`}
+                            >
+                              {mode.rating}
+                            </span>
+                          </div>
+                          <p className="text-xs text-on-surface-variant leading-snug">
+                            {mode.reason}
+                          </p>
+                        </div>
+                      ))}
                     </div>
 
+                    {/* Morning / Evening Windows */}
                     <div className="flex flex-col">
-                      <div className="flex items-center justify-between gap-3 py-2.5 border-b border-[#DCE8FC]">
-                        <span className="text-sm font-semibold text-primary">
-                          Morning (7–9 AM)
+                      <div className="flex items-center justify-between gap-3 py-2 border-b border-[#DCE8FC]">
+                        <span className="text-xs font-semibold text-primary">
+                          Morning (7–9 AM){' '}
+                          {commute.morningPassed && (
+                            <span className="font-normal text-on-surface-variant">· Earlier</span>
+                          )}
                         </span>
                         <span
-                          className={`text-sm text-right ${
+                          className={`text-xs text-right ${
                             commute.morningTone === 'success'
                               ? 'text-success font-medium'
                               : commute.morningTone === 'warning'
@@ -463,12 +529,15 @@ export default function App() {
                           {commute.morningCondition}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-3 py-2.5">
-                        <span className="text-sm font-semibold text-primary">
-                          Evening (5–7 PM)
+                      <div className="flex items-center justify-between gap-3 py-2">
+                        <span className="text-xs font-semibold text-primary">
+                          Evening (5–7 PM){' '}
+                          {commute.eveningPassed && (
+                            <span className="font-normal text-on-surface-variant">· Earlier</span>
+                          )}
                         </span>
                         <span
-                          className={`text-sm text-right ${
+                          className={`text-xs text-right ${
                             commute.eveningTone === 'success'
                               ? 'text-success font-medium'
                               : commute.eveningTone === 'warning'
@@ -482,7 +551,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <p className="text-sm text-on-surface-variant glass-well rounded-2xl p-3.5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-on-surface-variant glass-well rounded-2xl p-3.5 leading-relaxed">
                     {commute.guidanceNote}
                   </p>
                 </article>
@@ -505,7 +574,7 @@ export default function App() {
                       </span>
                     </header>
 
-                    <div className="grid grid-cols-3 gap-3 glass-well rounded-2xl p-3.5">
+                    <div className="grid grid-cols-3 gap-2.5 glass-well rounded-2xl p-3.5">
                       <div>
                         <span className="text-xs font-medium text-on-surface-variant block">
                           Feels like
@@ -524,25 +593,37 @@ export default function App() {
                       </div>
                       <div>
                         <span className="text-xs font-medium text-on-surface-variant block">
-                          UV index
+                          UV now
                         </span>
                         <span className="font-headline text-base font-semibold text-primary tabular-nums">
-                          {outfit.uvLabel}
+                          {outfit.currentUvLabel}
+                        </span>
+                        <span className="text-[11px] text-on-surface-variant block tabular-nums">
+                          Peak {weather.today.uv}
                         </span>
                       </div>
                     </div>
 
-                    <ul className="flex flex-col gap-2.5 text-sm text-on-surface">
+                    <ul className="flex flex-col gap-3">
                       {outfit.recommendations.map((rec) => (
-                        <li key={rec.id} className="flex items-start gap-2.5">
+                        <li
+                          key={rec.id}
+                          className="flex items-start gap-3 rounded-2xl glass-well px-3.5 py-2.5"
+                        >
                           <span className="mt-0.5">{renderOutfitIcon(rec.icon)}</span>
-                          <span className="leading-snug">{rec.text}</span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-primary">{rec.title}</p>
+                            <p className="text-sm text-on-surface-variant leading-snug mt-0.5">
+                              {rec.text}
+                            </p>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <p className="text-sm text-on-surface-variant glass-well rounded-2xl p-3.5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-on-surface-variant glass-well rounded-2xl p-3.5 leading-relaxed">
+                    <span className="font-semibold text-primary">Footwear: </span>
                     {outfit.footwearNote}
                   </p>
                 </article>
@@ -550,78 +631,27 @@ export default function App() {
             </main>
 
             {/* RIGHT CURRENT CONDITIONS PANEL (4 cols, Royal Sapphire Gradient) */}
-            <aside className="lg:col-span-4 sapphire-panel text-[#EAF2FF] rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 relative">
+            <aside className="lg:col-span-4 sapphire-panel text-[#EAF2FF] rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6">
               <div className="flex flex-col gap-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#DCEAFF] tracking-wide">
                     Current weather
                   </span>
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setStatesMenuOpen((open) => !open)}
-                      aria-expanded={statesMenuOpen}
-                      className="text-xs font-medium text-[#DCEAFF] underline underline-offset-2 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      View states
-                    </button>
-                    {statesMenuOpen && (
-                      <div className="absolute right-0 mt-2 w-44 bg-white/95 backdrop-blur-xl text-on-surface border border-[#CBE0FC] rounded-2xl shadow-[0_18px_40px_-10px_rgba(11,37,89,0.28)] p-1.5 z-20">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setViewMode('live');
-                            setStatesMenuOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium hover:bg-[#EDF4FF] hover:text-primary cursor-pointer"
-                        >
-                          Live weather
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setViewMode('preview-loading');
-                            setStatesMenuOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium hover:bg-[#EDF4FF] hover:text-primary cursor-pointer"
-                        >
-                          Loading state
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setViewMode('preview-empty');
-                            setStatesMenuOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium hover:bg-[#EDF4FF] hover:text-primary cursor-pointer"
-                        >
-                          Empty state
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setViewMode('preview-error');
-                            setStatesMenuOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium hover:bg-[#EDF4FF] hover:text-primary cursor-pointer"
-                        >
-                          Error state
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  <span className="text-xs font-medium text-[#CFE2FF] tabular-nums whitespace-nowrap">
+                    {weather.current.isDay ? 'Daytime' : 'Evening'} · Live
+                  </span>
                 </div>
 
                 {/* Big Temperature & Condition */}
                 <div className="flex flex-col items-center text-center py-4 border-b border-white/15">
-                  <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-3 shadow-inner">
+                  <div className="w-16 h-16 rounded-2xl bg-white/12 border border-white/22 flex items-center justify-center mb-3 shadow-inner">
                     <WeatherIcon
                       category={weather.current.category}
                       isDay={weather.current.isDay}
                       className="w-9 h-9 text-white"
                     />
                   </div>
-                  <div className="font-display text-6xl font-bold text-white tabular-nums tracking-tight leading-none">
+                  <div className="font-display text-5xl sm:text-6xl font-bold text-white tabular-nums tracking-tight leading-none">
                     {formatTemp(weather.current.tempC, weather.current.tempF, unit)}
                   </div>
                   <p className="font-headline text-xl font-semibold text-white mt-2">
@@ -663,7 +693,7 @@ export default function App() {
                   </div>
                   <div className="sapphire-tile rounded-2xl p-4">
                     <span className="text-xs font-medium text-[#CFE2FF] block">
-                      Rain chance
+                      Rain today
                     </span>
                     <span className="font-headline text-base font-semibold text-white tabular-nums mt-0.5 inline-flex items-center gap-1.5">
                       <Droplets className="w-3.5 h-3.5 text-[#BFDBFE]" aria-hidden="true" />
@@ -703,21 +733,21 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Quick-Pick Locations */}
+              {/* Quick-Pick Indian Locations */}
               <div className="pt-4 border-t border-white/15 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between text-xs text-[#CFE2FF]">
-                  <span className="font-medium">Quick locations</span>
-                  <span>Data: {weather.attribution.provider}</span>
+                  <span className="font-medium">Quick locations · India</span>
+                  <span>{weather.attribution.provider}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {QUICK_CITIES.map((city) => {
-                    const isActive = weather.location.name.toLowerCase() === city.toLowerCase();
+                  {QUICK_INDIAN_CITIES.map((city) => {
+                    const isActive = isSameCity(weather.location.name, city);
                     return (
                       <button
                         key={city}
                         type="button"
                         onClick={() => fetchWeather(city)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                        className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
                           isActive
                             ? 'bg-white text-primary shadow-[0_6px_16px_-4px_rgba(255,255,255,0.45)]'
                             : 'bg-white/12 text-[#EAF2FF] border border-white/15 hover:bg-white/22'
@@ -733,6 +763,7 @@ export default function App() {
           </div>
         ) : null}
       </div>
+      <OfflineBanner />
     </div>
   );
 }

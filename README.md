@@ -16,7 +16,7 @@ Copy `.env.example` to `.env` and fill in your server-side API key:
 cp .env.example .env
 ```
 
-- `WEATHERAPI_KEY` (or `WEATHER_API_KEY`): Server-side API key used by `/api/weather` and `/api/locations`. Never prefix with `VITE_`.
+- `New_Weather_API`: Server-side API key used by `/api/weather` and `/api/locations`. Never prefix with `VITE_`.
 
 ## Local Development
 
@@ -34,5 +34,5 @@ npm run build
 ## Deployment (Vercel)
 
 1. Import this repository in Vercel.
-2. Add `WEATHER_API_KEY` (or `WEATHERAPI_KEY`) under **Settings → Environment Variables**.
+2. Add `New_Weather_API` under **Settings → Environment Variables**.
 3. Deploy — `vercel.json` builds the Vite frontend to `dist/` and deploys `/api/*` as serverless functions.

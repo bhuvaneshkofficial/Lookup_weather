@@ -80,7 +80,18 @@ function mapConditionCategory(code: number, text: string): WeatherCategory {
   if (code === 1000) return 'clear';
   if (code === 1003) return 'partly_cloudy';
   if ([1006, 1009].includes(code)) return 'cloudy';
-  if ([1030, 1135, 1147].includes(code) || lower.includes('mist') || lower.includes('fog')) return 'fog';
+  if (
+    [1030, 1036, 1135, 1147].includes(code) ||
+    lower.includes('mist') ||
+    lower.includes('fog') ||
+    lower.includes('haze') ||
+    lower.includes('smoke') ||
+    lower.includes('smoky') ||
+    lower.includes('dust') ||
+    lower.includes('sand')
+  ) {
+    return 'fog';
+  }
   if ([1087, 1273, 1276, 1279, 1282].includes(code) || lower.includes('thunder')) return 'storm';
   if (
     [1066, 1069, 1072, 1114, 1117, 1204, 1207, 1210, 1213, 1216, 1219, 1222, 1225, 1237, 1249, 1252, 1255, 1258, 1261, 1264].includes(code) ||
@@ -139,10 +150,14 @@ function formatLocalTime(localtime: string): { timeFormatted: string; dateFormat
 }
 
 function formatLocationLabel(name: string, region: string, country: string): string {
-  const cleanName = name.trim();
+  const rawName = name.trim();
+  const cleanName = rawName.toLowerCase() === 'bangalore' ? 'Bengaluru' : rawName;
   const cleanRegion = region.trim();
   const cleanCountry = country.trim();
 
+  if (cleanCountry === 'India' && cleanRegion && cleanRegion.toLowerCase() !== cleanName.toLowerCase()) {
+    return `${cleanName}, ${cleanRegion}`;
+  }
   if (cleanCountry === 'United States of America' && cleanRegion) {
     return `${cleanName}, ${cleanRegion}`;
   }
@@ -318,14 +333,16 @@ function transformForecast(raw: RawWeatherApiForecast, cached: boolean): Weather
     pickRepresentativeDaypart(allHours, 'evening', 'Evening', '5–9 PM', 19, 17, 21),
   ];
 
-  const lastUpdatedTime = raw.current.last_updated.split(' ')[1] || timeFormatted;
+  const rawUpdatedTime = raw.current.last_updated.split(' ')[1] || timeFormatted;
+  const lastUpdatedTime = formatLocalTime(`${dayData.date} ${rawUpdatedTime}`).timeFormatted;
+  const normalizedName = raw.location.name.toLowerCase() === 'bangalore' ? 'Bengaluru' : raw.location.name;
 
   return {
     location: {
-      name: raw.location.name,
+      name: normalizedName,
       region: raw.location.region,
       country: raw.location.country,
-      label: formatLocationLabel(raw.location.name, raw.location.region, raw.location.country),
+      label: formatLocationLabel(normalizedName, raw.location.region, raw.location.country),
       localtime: raw.location.localtime,
       localtimeEpoch: raw.location.localtime_epoch,
       timeFormatted,
@@ -422,11 +439,11 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
 });
 
 app.get('/api/weather', async (req: Request, res: Response) => {
-  const apiKey = process.env.WEATHERAPI_KEY?.trim() || process.env.WEATHER_API_KEY?.trim();
+  const apiKey = process.env.New_Weather_API?.trim();
   if (!apiKey) {
     sendError(res, 503, {
       code: 'MISSING_KEY',
-      error: 'The weather service is not configured yet. Please add WEATHERAPI_KEY on the server.',
+      error: 'The weather service is not configured yet. Please add New_Weather_API on the server.',
     });
     return;
   }
@@ -435,7 +452,7 @@ app.get('/api/weather', async (req: Request, res: Response) => {
   if (!query) {
     sendError(res, 400, {
       code: 'INVALID_QUERY',
-      error: 'Please enter a valid city name or postal code (at least 2 characters).',
+      error: 'Please enter a valid city name or PIN code (at least 2 characters).',
     });
     return;
   }
@@ -479,7 +496,7 @@ app.get('/api/weather', async (req: Request, res: Response) => {
       if (providerCode === 1006 || upstream.status === 400) {
         sendError(res, 404, {
           code: 'NOT_FOUND',
-          error: 'We could not find a matching location. Try a city name like Chennai, Seattle, or London.',
+          error: 'We could not find a matching location. Try a city like Chennai, Bengaluru, Mumbai, or Vellore.',
         });
         return;
       }
@@ -534,7 +551,7 @@ app.get('/api/weather', async (req: Request, res: Response) => {
 });
 
 app.get('/api/locations', async (req: Request, res: Response) => {
-  const apiKey = process.env.WEATHERAPI_KEY?.trim() || process.env.WEATHER_API_KEY?.trim();
+  const apiKey = process.env.New_Weather_API?.trim();
   if (!apiKey) {
     res.json({ suggestions: [] });
     return;
@@ -600,7 +617,11 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);

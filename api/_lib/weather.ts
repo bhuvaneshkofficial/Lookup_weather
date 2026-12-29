@@ -43,7 +43,7 @@ export interface DaypartSummary {
 }
 
 export function getWeatherApiKey(): string | undefined {
-  return process.env.WEATHERAPI_KEY?.trim() || process.env.WEATHER_API_KEY?.trim() || undefined;
+  return process.env.New_Weather_API?.trim() || undefined;
 }
 
 export function getSearchParam(req: IncomingMessage, key: string): string | null {
@@ -56,15 +56,15 @@ export function getSearchParam(req: IncomingMessage, key: string): string | null
   }
 }
 
-export function setSecurityHeaders(res: ServerResponse): void {
+export function setSecurityHeaders(res: ServerResponse, cacheControl = 'no-store'): void {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', cacheControl);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 }
 
-export function sendJson(res: ServerResponse, status: number, body: unknown): void {
-  setSecurityHeaders(res);
+export function sendJson(res: ServerResponse, status: number, body: unknown, cacheControl = 'no-store'): void {
+  setSecurityHeaders(res, cacheControl);
   res.statusCode = status;
   res.end(JSON.stringify(body));
 }
@@ -92,7 +92,18 @@ export function mapConditionCategory(code: number, text: string): WeatherCategor
   if (code === 1000) return 'clear';
   if (code === 1003) return 'partly_cloudy';
   if ([1006, 1009].includes(code)) return 'cloudy';
-  if ([1030, 1135, 1147].includes(code) || lower.includes('mist') || lower.includes('fog')) return 'fog';
+  if (
+    [1030, 1036, 1135, 1147].includes(code) ||
+    lower.includes('mist') ||
+    lower.includes('fog') ||
+    lower.includes('haze') ||
+    lower.includes('smoke') ||
+    lower.includes('smoky') ||
+    lower.includes('dust') ||
+    lower.includes('sand')
+  ) {
+    return 'fog';
+  }
   if ([1087, 1273, 1276, 1279, 1282].includes(code) || lower.includes('thunder')) return 'storm';
   if (
     [1066, 1069, 1072, 1114, 1117, 1204, 1207, 1210, 1213, 1216, 1219, 1222, 1225, 1237, 1249, 1252, 1255, 1258, 1261, 1264].includes(code) ||
@@ -148,10 +159,14 @@ export function formatLocalTime(localtime: string): { timeFormatted: string; dat
 }
 
 export function formatLocationLabel(name: string, region: string, country: string): string {
-  const cleanName = name.trim();
+  const rawName = name.trim();
+  const cleanName = rawName.toLowerCase() === 'bangalore' ? 'Bengaluru' : rawName;
   const cleanRegion = region.trim();
   const cleanCountry = country.trim();
 
+  if (cleanCountry === 'India' && cleanRegion && cleanRegion.toLowerCase() !== cleanName.toLowerCase()) {
+    return `${cleanName}, ${cleanRegion}`;
+  }
   if (cleanCountry === 'United States of America' && cleanRegion) {
     return `${cleanName}, ${cleanRegion}`;
   }

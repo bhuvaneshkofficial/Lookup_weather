@@ -82,8 +82,8 @@ export function HourlyForecastCard({
   }, [hourly, unit]);
 
   return (
-    <article className="glass-card rounded-3xl p-6 flex flex-col gap-5">
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
+    <article className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4 sm:gap-5">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-3">
         <div>
           <h3 className="font-headline text-xl font-semibold text-primary tracking-tight">
             Today’s hourly forecast
@@ -92,7 +92,7 @@ export function HourlyForecastCard({
             Temperature trend and rain chance for today
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-medium text-on-surface-variant tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-on-surface-variant tabular-nums">
           <span>Today · 7 AM – 9 PM</span>
           <span aria-hidden="true" className="text-[#9CB7E6]">·</span>
           <span>Sunrise {sunrise}</span>
@@ -178,7 +178,7 @@ export function HourlyForecastCard({
         </svg>
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5">
         {hourly.map((slot, idx) => {
           const isSelected = idx === activeIdx;
           const isNow = idx === nearestIndex;
@@ -188,14 +188,14 @@ export function HourlyForecastCard({
               type="button"
               onClick={() => setSelectedIndex(idx)}
               aria-pressed={isSelected}
-              className={`rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer ${
+              className={`min-h-[44px] rounded-2xl p-2.5 sm:p-3 flex flex-col items-center gap-1.5 text-center transition-all duration-150 cursor-pointer ${
                 isSelected
                   ? 'sapphire-btn-active text-white -translate-y-0.5'
                   : 'glass-well text-on-surface hover:bg-[#E7F1FF] hover:border-[#BFD7FA]'
               }`}
             >
               <span
-                className={`font-mono text-xs tabular-nums whitespace-nowrap ${
+                className={`font-mono text-[11px] sm:text-xs tabular-nums whitespace-nowrap ${
                   isSelected ? 'text-[#DCE9FF]' : 'text-on-surface-variant'
                 }`}
               >

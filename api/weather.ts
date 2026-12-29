@@ -119,7 +119,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (!apiKey) {
     sendJson(res, 503, {
       code: 'MISSING_KEY',
-      error: 'The weather service is not configured yet. Please add WEATHERAPI_KEY on the server.',
+      error: 'The weather service is not configured yet. Please add New_Weather_API on the server.',
     });
     return;
   }
@@ -128,10 +128,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (!query) {
     sendJson(res, 400, {
       code: 'INVALID_QUERY',
-      error: 'Please enter a valid city name or postal code (at least 2 characters).',
+      error: 'Please enter a valid city name or PIN code (at least 2 characters).',
     });
     return;
   }
+
+  const forceRefresh = getSearchParam(req, 'refresh') === '1';
 
   try {
     const upstream = await fetchUpstreamJson('forecast.json', {
@@ -154,7 +156,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (providerCode === 1006 || upstream.status === 400) {
         sendJson(res, 404, {
           code: 'NOT_FOUND',
-          error: 'We could not find a matching location. Try a city name like Chennai, Seattle, or London.',
+          error: 'We could not find a matching location. Try a city like Chennai, Bengaluru, Mumbai, or Vellore.',
         });
         return;
       }
@@ -222,68 +224,77 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       pickDaypart(allHours, 'evening', 'Evening', '5–9 PM', 19, 17, 21),
     ];
 
-    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    sendJson(res, 200, {
-      location: {
-        name: raw.location.name,
-        region: raw.location.region,
-        country: raw.location.country,
-        label: formatLocationLabel(raw.location.name, raw.location.region, raw.location.country),
-        localtime: raw.location.localtime,
-        localtimeEpoch: raw.location.localtime_epoch,
-        timeFormatted,
-        dateFormatted,
-        hour24,
-        tzId: raw.location.tz_id,
+    const normalizedName = raw.location.name.toLowerCase() === 'bangalore' ? 'Bengaluru' : raw.location.name;
+    const rawUpdatedTime = raw.current.last_updated.split(' ')[1] || timeFormatted;
+    const updatedFormatted = formatLocalTime(`${dayData.date} ${rawUpdatedTime}`).timeFormatted;
+
+    const cacheHeader = forceRefresh ? 'no-store' : 's-maxage=300, stale-while-revalidate=600';
+    sendJson(
+      res,
+      200,
+      {
+        location: {
+          name: normalizedName,
+          region: raw.location.region,
+          country: raw.location.country,
+          label: formatLocationLabel(normalizedName, raw.location.region, raw.location.country),
+          localtime: raw.location.localtime,
+          localtimeEpoch: raw.location.localtime_epoch,
+          timeFormatted,
+          dateFormatted,
+          hour24,
+          tzId: raw.location.tz_id,
+        },
+        current: {
+          lastUpdated: updatedFormatted,
+          tempC: Math.round(raw.current.temp_c),
+          tempF: Math.round(raw.current.temp_f),
+          feelsLikeC: Math.round(raw.current.feelslike_c),
+          feelsLikeF: Math.round(raw.current.feelslike_f),
+          conditionText: raw.current.condition.text,
+          conditionCode: raw.current.condition.code,
+          category: mapConditionCategory(raw.current.condition.code, raw.current.condition.text),
+          isDay: raw.current.is_day === 1,
+          windKph: Math.round(raw.current.wind_kph),
+          windMph: Math.round(raw.current.wind_mph),
+          windDir: raw.current.wind_dir,
+          gustKph: Math.round(raw.current.gust_kph),
+          gustMph: Math.round(raw.current.gust_mph),
+          humidity: Math.round(raw.current.humidity),
+          visKm: Math.round(raw.current.vis_km),
+          visMiles: Math.round(raw.current.vis_miles),
+          uv: Math.round(raw.current.uv),
+          precipMm: Number((Number(raw.current.precip_mm) || 0).toFixed(1)),
+          cloud: Math.round(raw.current.cloud),
+        },
+        today: {
+          date: dayData.date,
+          highC: Math.round(dayData.day.maxtemp_c),
+          highF: Math.round(dayData.day.maxtemp_f),
+          lowC: Math.round(dayData.day.mintemp_c),
+          lowF: Math.round(dayData.day.mintemp_f),
+          avgTempC: Math.round(dayData.day.avgtemp_c),
+          avgTempF: Math.round(dayData.day.avgtemp_f),
+          dailyChanceOfRain: Math.round(Number(dayData.day.daily_chance_of_rain) || 0),
+          totalPrecipMm: Number((Number(dayData.day.totalprecip_mm) || 0).toFixed(1)),
+          maxWindKph: Math.round(dayData.day.maxwind_kph),
+          maxWindMph: Math.round(dayData.day.maxwind_mph),
+          uv: Math.round(dayData.day.uv),
+          sunrise: dayData.astro.sunrise,
+          sunset: dayData.astro.sunset,
+          conditionText: dayData.day.condition.text,
+          category: mapConditionCategory(dayData.day.condition.code, dayData.day.condition.text),
+          hourly,
+          allHours,
+          dayparts,
+        },
+        attribution: {
+          provider: 'WeatherAPI',
+          cached: false,
+        },
       },
-      current: {
-        lastUpdated: raw.current.last_updated.split(' ')[1] || timeFormatted,
-        tempC: Math.round(raw.current.temp_c),
-        tempF: Math.round(raw.current.temp_f),
-        feelsLikeC: Math.round(raw.current.feelslike_c),
-        feelsLikeF: Math.round(raw.current.feelslike_f),
-        conditionText: raw.current.condition.text,
-        conditionCode: raw.current.condition.code,
-        category: mapConditionCategory(raw.current.condition.code, raw.current.condition.text),
-        isDay: raw.current.is_day === 1,
-        windKph: Math.round(raw.current.wind_kph),
-        windMph: Math.round(raw.current.wind_mph),
-        windDir: raw.current.wind_dir,
-        gustKph: Math.round(raw.current.gust_kph),
-        gustMph: Math.round(raw.current.gust_mph),
-        humidity: Math.round(raw.current.humidity),
-        visKm: Math.round(raw.current.vis_km),
-        visMiles: Math.round(raw.current.vis_miles),
-        uv: Math.round(raw.current.uv),
-        precipMm: Number((Number(raw.current.precip_mm) || 0).toFixed(1)),
-        cloud: Math.round(raw.current.cloud),
-      },
-      today: {
-        date: dayData.date,
-        highC: Math.round(dayData.day.maxtemp_c),
-        highF: Math.round(dayData.day.maxtemp_f),
-        lowC: Math.round(dayData.day.mintemp_c),
-        lowF: Math.round(dayData.day.mintemp_f),
-        avgTempC: Math.round(dayData.day.avgtemp_c),
-        avgTempF: Math.round(dayData.day.avgtemp_f),
-        dailyChanceOfRain: Math.round(Number(dayData.day.daily_chance_of_rain) || 0),
-        totalPrecipMm: Number((Number(dayData.day.totalprecip_mm) || 0).toFixed(1)),
-        maxWindKph: Math.round(dayData.day.maxwind_kph),
-        maxWindMph: Math.round(dayData.day.maxwind_mph),
-        uv: Math.round(dayData.day.uv),
-        sunrise: dayData.astro.sunrise,
-        sunset: dayData.astro.sunset,
-        conditionText: dayData.day.condition.text,
-        category: mapConditionCategory(dayData.day.condition.code, dayData.day.condition.text),
-        hourly,
-        allHours,
-        dayparts,
-      },
-      attribution: {
-        provider: 'WeatherAPI',
-        cached: false,
-      },
-    });
+      cacheHeader
+    );
   } catch (err: unknown) {
     const isTimeout = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
     sendJson(res, isTimeout ? 504 : 502, {

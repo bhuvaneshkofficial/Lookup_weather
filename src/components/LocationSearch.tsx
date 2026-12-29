@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import type { LocationSuggestion } from '../types/weather.ts';
+import { isSameCity, matchIndianCities } from '../utils/indianCities.ts';
 
 interface LocationSearchProps {
   onSelectLocation: (query: string) => void;
@@ -20,7 +21,7 @@ export function LocationSearch({
   const [inputValue, setInputValue] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
+  const [remoteSuggestions, setRemoteSuggestions] = useState<LocationSuggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +40,7 @@ export function LocationSearch({
   useEffect(() => {
     const trimmed = inputValue.trim();
     if (trimmed.length < 2) {
-      setSuggestions([]);
+      setRemoteSuggestions([]);
       setIsSearching(false);
       return;
     }
@@ -52,22 +53,22 @@ export function LocationSearch({
           signal: controller.signal,
         });
         if (!res.ok) {
-          setSuggestions([]);
+          setRemoteSuggestions([]);
           return;
         }
         const data = (await res.json()) as { suggestions?: LocationSuggestion[] };
-        setSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
+        setRemoteSuggestions(Array.isArray(data.suggestions) ? data.suggestions : []);
         setActiveIndex(-1);
       } catch {
         if (!controller.signal.aborted) {
-          setSuggestions([]);
+          setRemoteSuggestions([]);
         }
       } finally {
         if (!controller.signal.aborted) {
           setIsSearching(false);
         }
       }
-    }, 240);
+    }, 220);
 
     return () => {
       window.clearTimeout(timer);
@@ -76,18 +77,32 @@ export function LocationSearch({
   }, [inputValue]);
 
   const showQuickList = inputValue.trim().length < 2;
+  const localMatches = showQuickList ? [] : matchIndianCities(inputValue);
+
+  const mergedSuggestions: LocationSuggestion[] = (() => {
+    const out: LocationSuggestion[] = [];
+    const seen = new Set<string>();
+    for (const item of [...localMatches, ...remoteSuggestions]) {
+      const key = `${item.name.toLowerCase()}-${item.country.toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(item);
+    }
+    return out.slice(0, 6);
+  })();
+
   const visibleItems: Array<{ key: string; label: string; sub?: string; query: string }> = showQuickList
     ? quickCities.map((city) => ({
         key: `quick-${city}`,
         label: city,
-        sub: city.toLowerCase() === activeCityName?.toLowerCase() ? 'Current' : 'Popular city',
+        sub: activeCityName && isSameCity(activeCityName, city) ? 'Current' : 'India',
         query: city,
       }))
-    : suggestions.map((s) => ({
+    : mergedSuggestions.map((s) => ({
         key: s.id,
         label: s.name,
         sub: [s.region, s.country].filter(Boolean).join(', '),
-        query: s.label,
+        query: s.country === 'India' ? `${s.name}, India` : s.label,
       }));
 
   const submitQuery = (query: string) => {
@@ -104,6 +119,10 @@ export function LocationSearch({
     event.preventDefault();
     if (activeIndex >= 0 && visibleItems[activeIndex]) {
       submitQuery(visibleItems[activeIndex].query);
+      return;
+    }
+    if (localMatches.length > 0 && inputValue.trim().length <= 4) {
+      submitQuery(`${localMatches[0].name}, India`);
       return;
     }
     if (inputValue.trim().length > 0) {
@@ -129,11 +148,11 @@ export function LocationSearch({
   };
 
   return (
-    <div ref={containerRef} className="relative flex-1 min-w-[220px] max-w-md">
+    <div ref={containerRef} className="relative w-full min-w-0 sm:flex-1 sm:min-w-[220px] sm:max-w-md">
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex items-center bg-white/90 backdrop-blur-xl border border-[#CBE0FC] rounded-full px-4 py-1.5 shadow-[0_8px_24px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15 transition-all duration-150"
+        className="flex items-center min-h-[44px] bg-white/92 backdrop-blur-xl border border-[#CBE0FC] rounded-full px-4 py-1.5 shadow-[0_8px_24px_-10px_rgba(22,74,175,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15 transition-all duration-150"
       >
         <Search className="w-4 h-4 text-[#2C5FB8] shrink-0 mr-2.5" aria-hidden="true" />
         <input
@@ -147,7 +166,7 @@ export function LocationSearch({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           aria-label="Search city or location"
-          placeholder="Search city (e.g. Chennai, London)..."
+          placeholder="Search city (e.g. Bengaluru, Vellore)..."
           role="combobox"
           aria-expanded={isOpen}
           aria-autocomplete="list"
@@ -159,7 +178,7 @@ export function LocationSearch({
             type="button"
             onClick={() => {
               setInputValue('');
-              setSuggestions([]);
+              setRemoteSuggestions([]);
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
@@ -174,7 +193,7 @@ export function LocationSearch({
           disabled={isLocating}
           aria-label="Use current location"
           title="Use current location"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#1A4DB0] bg-[#EDF4FF] hover:bg-[#DCEAFF] transition-colors duration-150 disabled:opacity-50 shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#1A4DB0] bg-[#EDF4FF] hover:bg-[#DCEAFF] transition-colors duration-150 disabled:opacity-50 shrink-0 cursor-pointer"
         >
           {isLocating ? (
             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -192,7 +211,11 @@ export function LocationSearch({
           className="absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-2xl border border-[#CBE0FC] rounded-2xl p-2 shadow-[0_20px_48px_-14px_rgba(11,37,89,0.22),0_4px_12px_rgba(11,37,89,0.06)] z-30"
         >
           <div className="px-3 py-1.5 text-xs font-medium text-on-surface-variant">
-            {showQuickList ? 'Quick locations' : isSearching ? 'Searching locations…' : 'Matching locations'}
+            {showQuickList
+              ? 'Popular Indian cities'
+              : isSearching && localMatches.length === 0
+                ? 'Searching locations…'
+                : 'Matching locations'}
           </div>
 
           {!showQuickList && !isSearching && visibleItems.length === 0 ? (
@@ -222,7 +245,7 @@ export function LocationSearch({
                       <span className="font-medium truncate">{item.label}</span>
                     </span>
                     {item.sub && (
-                      <span className="text-xs text-on-surface-variant truncate max-w-[160px] shrink-0">
+                      <span className="text-xs text-on-surface-variant truncate max-w-[170px] shrink-0">
                         {item.sub}
                       </span>
                     )}
