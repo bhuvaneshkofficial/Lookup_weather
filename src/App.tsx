@@ -412,6 +412,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-[#CFE2FF] tabular-nums">
                     {weather.location.timeFormatted} · {weather.location.dateFormatted} · Updated {weather.current.lastUpdated}
+                    {commute.placeContext.contextLabel ? ` · ${commute.placeContext.contextLabel}` : ''}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -517,6 +518,12 @@ export default function App() {
                       <span>{weather.location.dateFormatted}</span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">Updated {weather.current.lastUpdated}</span>
+                      {commute.placeContext.contextLabel && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{commute.placeContext.contextLabel}</span>
+                        </>
+                      )}
                       <button
                         type="button"
                         onClick={() => fetchWeather(query, true)}
@@ -582,7 +589,7 @@ export default function App() {
                 {/* Commute Mode Advisor Card (Bus / Train / Bike / Car) */}
                 <article className="glass-card rounded-3xl p-6 flex flex-col justify-between gap-5 h-full">
                   <div className="flex flex-col gap-4">
-                    <header className="flex items-center justify-between gap-3">
+                    <header className="flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5">
                         <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#DCEAFF] to-[#EEF5FF] border border-[#BFD4F4] flex items-center justify-center shrink-0">
                           <TrainFront className="w-4 h-4 text-[#0E3173]" aria-hidden="true" />
@@ -609,40 +616,62 @@ export default function App() {
                       </span>
                     </header>
 
+                    {commute.railNotice && (
+                      <p className="text-xs font-medium text-[#344B6E] -mt-1.5 leading-snug">
+                        {commute.railNotice}
+                      </p>
+                    )}
+
                     {/* 4-Mode Comparison Grid: Train, Bus, Car, Bike */}
                     <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
                       {commute.modes.map((mode) => (
                         <div
                           key={mode.id}
                           className={`rounded-2xl p-3.5 flex flex-col gap-1.5 transition-colors ${
-                            mode.recommended
-                              ? 'bg-gradient-to-br from-[#E2EEFF] to-[#F2F7FF] border border-[#1D4ED8]/55 shadow-[0_6px_16px_-8px_rgba(29,78,216,0.34)]'
-                              : 'glass-well'
+                            mode.tone === 'muted'
+                              ? 'bg-[#F1F5FA] border border-dashed border-[#B9C9E0] opacity-85'
+                              : mode.recommended
+                                ? 'bg-gradient-to-br from-[#E2EEFF] to-[#F2F7FF] border border-[#1D4ED8]/55 shadow-[0_6px_16px_-8px_rgba(29,78,216,0.34)]'
+                                : 'glass-well'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-sm text-primary">
+                            <span
+                              className={`inline-flex items-center gap-1.5 font-semibold text-sm ${
+                                mode.tone === 'muted' ? 'text-[#42556E]' : 'text-primary'
+                              }`}
+                            >
                               {renderModeIcon(
                                 mode.id,
-                                mode.recommended ? 'w-4 h-4 text-[#1D4ED8]' : 'w-4 h-4 text-[#344B6E]'
+                                mode.tone === 'muted'
+                                  ? 'w-4 h-4 text-[#64748B]'
+                                  : mode.recommended
+                                    ? 'w-4 h-4 text-[#1D4ED8]'
+                                    : 'w-4 h-4 text-[#344B6E]'
                               )}
                               {mode.label}
                             </span>
                             <span
                               className={`text-[11px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${
-                                mode.tone === 'success'
-                                  ? 'bg-success-container text-on-success-container'
-                                  : mode.tone === 'danger'
-                                    ? 'bg-error-container text-on-error-container'
-                                    : mode.tone === 'warning'
-                                      ? 'bg-warning-container text-on-warning-container'
-                                      : 'bg-[#DCE7FA] text-[#0B2351]'
+                                mode.tone === 'muted'
+                                  ? 'bg-[#E4ECF5] text-[#42556E]'
+                                  : mode.tone === 'success'
+                                    ? 'bg-success-container text-on-success-container'
+                                    : mode.tone === 'danger'
+                                      ? 'bg-error-container text-on-error-container'
+                                      : mode.tone === 'warning'
+                                        ? 'bg-warning-container text-on-warning-container'
+                                        : 'bg-[#DCE7FA] text-[#0B2351]'
                               }`}
                             >
                               {mode.rating}
                             </span>
                           </div>
-                          <p className="text-xs text-[#243957] leading-snug">
+                          <p
+                            className={`text-xs leading-snug ${
+                              mode.tone === 'muted' ? 'text-[#4A5D78]' : 'text-[#243957]'
+                            }`}
+                          >
                             {mode.reason}
                           </p>
                         </div>
@@ -700,7 +729,7 @@ export default function App() {
                 {/* Outfit Guide Card */}
                 <article className="glass-card rounded-3xl p-6 flex flex-col justify-between gap-5 h-full">
                   <div className="flex flex-col gap-4">
-                    <header className="flex items-center justify-between gap-3">
+                    <header className="flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5">
                         <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#DCEAFF] to-[#EEF5FF] border border-[#BFD4F4] flex items-center justify-center shrink-0">
                           <Shirt className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
@@ -714,6 +743,12 @@ export default function App() {
                         {formatTemp(weather.today.highC, weather.today.highF, unit)}
                       </span>
                     </header>
+
+                    {outfit.hillNote && (
+                      <p className="text-xs font-medium text-[#163E8A] -mt-1.5 leading-snug">
+                        {outfit.hillNote}
+                      </p>
+                    )}
 
                     <div className="grid grid-cols-3 gap-2.5 glass-well rounded-2xl p-3.5">
                       <div>
